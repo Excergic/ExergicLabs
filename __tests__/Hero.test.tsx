@@ -1,41 +1,24 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import Hero from '../app/components/Hero';
+import { siteConfig } from '../app/site-config';
 
-describe('Workflow inspection', () => {
-  it('starts with the account and no pretend video', () => {
-    const { container } = render(<Hero />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Data to Deal');
-    expect(screen.getByText('FinBursa')).toBeVisible();
-    expect(screen.queryByText('blackrock.com')).not.toBeInTheDocument();
-    expect(container.querySelector('video')).toBeNull();
-  });
-
-  it('opens from the hero CTA, focuses the inspection, and keeps both decisions visible', async () => {
-    const user = userEvent.setup();
-    render(<Hero />);
-    await user.click(screen.getByRole('button', { name: 'Explore the workflow' }));
-    expect(document.activeElement).toHaveAttribute('id', 'workflow-inspection');
-    expect(screen.getByText('blackrock.com')).toBeVisible();
-    expect(screen.getByText('Deliverable')).toBeVisible();
-    expect(screen.getByText('Hold for review')).toBeVisible();
-    expect(screen.getByText('Warehouse status: Ready — unchanged.')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Reset view' }));
-    expect(screen.queryByText('blackrock.com')).not.toBeInTheDocument();
-  });
-
-  it('opens with the keyboard', async () => {
-    const user = userEvent.setup();
-    render(<Hero />);
-    const inspect = screen.getByRole('button', { name: 'Inspect decision' });
-    inspect.focus();
-    await user.keyboard('{Enter}');
-    expect(within(document.getElementById('workflow-inspection')!).getByText('Hold for review')).toBeVisible();
-  });
+it('shows the headline and a single Book a call button', () => {
+  render(<Hero />);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Data to Deal');
+  const links = screen.getAllByRole('link');
+  expect(links).toHaveLength(1);
+  expect(links[0]).toHaveTextContent('Book a call');
+  expect(links[0]).toHaveAttribute('href', siteConfig.calendar);
+  expect(links[0]).toHaveAttribute('target', '_blank');
+  expect(screen.queryByText('Explore the workflow')).not.toBeInTheDocument();
+  expect(screen.queryByText('Work with me')).not.toBeInTheDocument();
 });
 
-beforeAll(() => {
-  Element.prototype.scrollIntoView = jest.fn();
+it('no longer shows the eyebrow line or the prospect qualification panel', () => {
+  render(<Hero />);
+  expect(screen.queryByText(/Independent GTM Engineer/i)).not.toBeInTheDocument();
+  expect(screen.queryByText('Prospect qualification')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Inspect decision' })).not.toBeInTheDocument();
 });
