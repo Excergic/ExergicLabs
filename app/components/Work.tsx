@@ -133,9 +133,9 @@ export default function Work() {
           </div>
           <div className="flow" role="list" aria-label="Marketing system layers">
             {marketingLayers.map((layer, index) => <FlowNode key={layer.id} stage={layer} index={index} />)}
-            <div className="flow-loop" aria-hidden="true">
-              <span className="loop-down" /><span className="loop-across" /><span className="loop-up" />
-              <span className="loop-label">↻ Outcomes feed back into the Brain</span>
+            <div className="flow-loop" role="listitem">
+              <span className="loop-down" aria-hidden="true" /><span className="loop-across" aria-hidden="true" /><span className="loop-up" aria-hidden="true" />
+              <span className="loop-label"><span aria-hidden="true">↻ </span>Outcomes feed back into the Brain</span>
             </div>
           </div>
 

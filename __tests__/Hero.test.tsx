@@ -12,6 +12,7 @@ it('shows the headline and a single Book a call button', () => {
   expect(links[0]).toHaveTextContent('Book a call');
   expect(links[0]).toHaveAttribute('href', siteConfig.calendar);
   expect(links[0]).toHaveAttribute('target', '_blank');
+  expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
   expect(screen.queryByText('Explore the workflow')).not.toBeInTheDocument();
   expect(screen.queryByText('Work with me')).not.toBeInTheDocument();
 });

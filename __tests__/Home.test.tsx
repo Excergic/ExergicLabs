@@ -42,7 +42,10 @@ it('shows the marketing system layers, learning loop and two human checkpoints',
   const marketing = screen.getByRole('region', { name: 'Marketing engineering system' });
   const layers = within(marketing).getByRole('list', { name: 'Marketing system layers' });
   expect(within(layers).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(marketingLayers);
-  expect(within(marketing).getByText(/Outcomes feed back into the Brain/)).toBeInTheDocument();
+  // The loop label must reach screen readers: no aria-hidden anywhere above it.
+  const loopLabel = within(layers).getByText('Outcomes feed back into the Brain');
+  expect(loopLabel.closest('[aria-hidden="true"]')).toBeNull();
+  expect(loopLabel.closest('[role="listitem"]')).toHaveClass('flow-loop');
   const checkpoints = within(marketing).getByRole('list', { name: 'Human approval checkpoints' });
   expect(within(checkpoints).getAllByRole('listitem')).toHaveLength(2);
   expect(within(checkpoints).getByText('Approve the experiment design')).toBeVisible();

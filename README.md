@@ -18,12 +18,12 @@ npm test -- --runInBand
 npm run build
 ```
 
-The homepage demonstrates the user-supplied FinBursa record through an interactive inspection. The hero CTA opens the evidence panel; the inspection also supports keyboard activation and resetting. Old `/projects` and `/case-studies` routes redirect to the featured build.
+The homepage has one call to action, **Book a call**, which opens the Calendly link in `app/site-config.ts`. Case studies show two animated system diagrams: the GTM engineering system (data mining to personalized DM) and the marketing engineering system (Data, Brain, Harness and Tools, with two human approval checkpoints). Below them, a carousel plays the system walkthrough videos from YouTube inside the cards. Old `/projects` and `/case-studies` routes redirect to the case studies.
 
 ## Content and contacts
 
-Contact destinations live in `app/site-config.ts` and were retained from the existing repository. No social profiles were present. The 32-contact campaign result and example record were supplied by the site owner; warehouse status remains ready. No warehouse correction or performance lift is claimed.
+Contact destinations live in `app/site-config.ts` and were retained from the existing repository. No social profiles were present.
 
-The existing robot video and decorative tool graphics are unrelated to the documented build and are not used. All evidence visuals are HTML views labeled “Example record.” No additional projects are shown without supporting material.
+Walkthrough videos are listed in `walkthroughs` in `app/components/SystemWalkthroughs.tsx`. To link a walkthrough to its code, a skill or an .md file, add `code: { href, label }` to its entry. The marketing system shows no speed or volume figures until they are confirmed as the site owner's own results.
 
-Optional future assets: a real GTM walkthrough and workflow screenshots, verified social URLs, and proof or demos for additional builds. These are not required for the current interactive version.
+Optional future assets: workflow screenshots, verified social URLs, and a code link for the Workflows.io walkthrough.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 
 export type Walkthrough = {
   id: string;
@@ -22,7 +22,10 @@ export default function SystemWalkthroughs({ items = walkthroughs }: { items?: W
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState<string | null>(null);
   const swipeStart = useRef<number | null>(null);
+  const swiped = useRef(false);
   const total = items.length;
+
+  if (total === 0) return null;
 
   function goTo(index: number) {
     const next = (index + total) % total;
@@ -31,11 +34,13 @@ export default function SystemWalkthroughs({ items = walkthroughs }: { items?: W
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    swiped.current = false;
     if (event.key === "ArrowRight") { event.preventDefault(); goTo(active + 1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); goTo(active - 1); }
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    swiped.current = false;
     if (event.pointerType !== "mouse") swipeStart.current = event.clientX;
   }
 
@@ -43,8 +48,16 @@ export default function SystemWalkthroughs({ items = walkthroughs }: { items?: W
     if (swipeStart.current === null) return;
     const delta = event.clientX - swipeStart.current;
     swipeStart.current = null;
-    if (delta <= -SWIPE_THRESHOLD) goTo(active + 1);
-    if (delta >= SWIPE_THRESHOLD) goTo(active - 1);
+    if (!Number.isFinite(delta) || Math.abs(delta) < SWIPE_THRESHOLD) return;
+    swiped.current = true; // the click that follows a swipe must not play a video
+    goTo(delta < 0 ? active + 1 : active - 1);
+  }
+
+  function onClickCapture(event: MouseEvent<HTMLDivElement>) {
+    if (!swiped.current) return;
+    swiped.current = false;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -75,6 +88,7 @@ export default function SystemWalkthroughs({ items = walkthroughs }: { items?: W
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => { swipeStart.current = null; }}
+        onClickCapture={onClickCapture}
       >
         <div className="carousel-track" style={{ "--active": active } as CSSProperties}>
           {items.map((item, index) => {
