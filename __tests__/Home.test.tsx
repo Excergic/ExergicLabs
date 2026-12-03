@@ -50,12 +50,21 @@ it('shows the marketing system layers, learning loop and two human checkpoints',
   expect(within(checkpoints).getAllByRole('listitem')).toHaveLength(2);
   expect(within(checkpoints).getByText('Approve the experiment design')).toBeVisible();
   expect(within(checkpoints).getByText('Validate the learning')).toBeVisible();
+  const outcomes = within(marketing).getByRole('list', { name: 'What the system changes' });
+  expect(within(outcomes).getAllByRole('listitem').map((li) => li.querySelector('strong')?.textContent)).toEqual([
+    'Faster learning loops',
+    'More experiments',
+    'Human oversight',
+  ]);
 });
 
 it('does not claim speed or volume numbers that are not confirmed', () => {
   render(<Home />);
   const marketing = screen.getByRole('region', { name: 'Marketing engineering system' });
-  expect(marketing.textContent).not.toMatch(/\d+\s*(days|experiments)/i);
+  const text = marketing.textContent ?? '';
+  // Unconfirmed figures from the source material, in any phrasing.
+  for (const figure of ['19', '1.2', '30', ' 7 ']) expect(text).not.toContain(figure);
+  expect(text).not.toMatch(/\d+(\.\d+)?\s+\w*\s*(days?|experiments?|x\b|%)/i);
 });
 
 it('keeps the walkthrough videos after the case studies', () => {

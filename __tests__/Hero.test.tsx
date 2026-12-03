@@ -9,6 +9,7 @@ it('shows the headline and a single Book a call button', () => {
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Data to Deal');
   const links = screen.getAllByRole('link');
   expect(links).toHaveLength(1);
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
   expect(links[0]).toHaveTextContent('Book a call');
   expect(links[0]).toHaveAttribute('href', siteConfig.calendar);
   expect(links[0]).toHaveAttribute('target', '_blank');

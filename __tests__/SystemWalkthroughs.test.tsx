@@ -92,9 +92,11 @@ describe('System walkthroughs: review follow-ups', () => {
     if (!('PointerEvent' in window)) {
       class PointerEventStub extends MouseEvent {
         pointerType: string;
+        pointerId: number;
         constructor(type: string, init: PointerEventInit = {}) {
           super(type, init);
           this.pointerType = init.pointerType ?? '';
+          this.pointerId = init.pointerId ?? 1;
         }
       }
       (window as unknown as { PointerEvent: typeof PointerEventStub }).PointerEvent = PointerEventStub;
@@ -123,10 +125,30 @@ describe('System walkthroughs: review follow-ups', () => {
     expect(screen.getByRole('button', { name: `Play ${titles[0]} walkthrough` })).toBeInTheDocument();
   });
 
-  const swipe = (target: Element, fromX: number, toX: number) => {
-    fireEvent.pointerDown(target, { pointerType: 'touch', clientX: fromX });
-    fireEvent.pointerUp(target, { pointerType: 'touch', clientX: toX });
+  const swipe = (target: Element, fromX: number, toX: number, pointerId = 1) => {
+    fireEvent.pointerDown(target, { pointerType: 'touch', clientX: fromX, pointerId });
+    fireEvent.pointerUp(target, { pointerType: 'touch', clientX: toX, pointerId });
   };
+
+  it('ignores a second finger and only lets the first finger finish the swipe', () => {
+    render(<SystemWalkthroughs />);
+    const viewport = screen.getByRole('region', { name: 'System walkthrough videos' });
+    fireEvent.pointerDown(viewport, { pointerType: 'touch', clientX: 300, pointerId: 1 });
+    fireEvent.pointerDown(viewport, { pointerType: 'touch', clientX: 50, pointerId: 2 });
+    fireEvent.pointerUp(viewport, { pointerType: 'touch', clientX: 250, pointerId: 2 });
+    expect(activeSlide()).toHaveAttribute('aria-label', `1 of 3: ${titles[0]}`);
+    fireEvent.pointerUp(viewport, { pointerType: 'touch', clientX: 280, pointerId: 1 });
+    expect(activeSlide()).toHaveAttribute('aria-label', `1 of 3: ${titles[0]}`);
+  });
+
+  it('forgets a cancelled touch, so a later lift does not slide', () => {
+    render(<SystemWalkthroughs />);
+    const viewport = screen.getByRole('region', { name: 'System walkthrough videos' });
+    fireEvent.pointerDown(viewport, { pointerType: 'touch', clientX: 300, pointerId: 1 });
+    fireEvent.pointerCancel(viewport, { pointerType: 'touch', pointerId: 1 });
+    fireEvent.pointerUp(viewport, { pointerType: 'touch', clientX: 100, pointerId: 1 });
+    expect(activeSlide()).toHaveAttribute('aria-label', `1 of 3: ${titles[0]}`);
+  });
 
   it('swipes left to go forward and right to go back; short drags and mouse drags do nothing', () => {
     render(<SystemWalkthroughs />);

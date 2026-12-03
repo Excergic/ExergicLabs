@@ -268,7 +268,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .operator-tool 
 }
 @media(prefers-reduced-motion:reduce) { .step-visual, .evidence-card { transition: none; } }
 
-/* System walkthroughs: video case-study carousel. Slides move right to left. */
+/* System walkthroughs: video case-study carousel. Next slides in from the right; wrapping past the last card returns to the first. */
 .walkthroughs { --slide-w: 62%; --gap: 28px; padding-block: 10px 100px; }
 .walkthroughs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 38px; }
 .carousel-controls { display: flex; align-items: center; gap: 12px; }

@@ -21,7 +21,7 @@ const SWIPE_THRESHOLD = 50;
 export default function SystemWalkthroughs({ items = walkthroughs }: { items?: Walkthrough[] }) {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState<string | null>(null);
-  const swipeStart = useRef<number | null>(null);
+  const swipeStart = useRef<{ id: number; x: number } | null>(null);
   const swiped = useRef(false);
   const total = items.length;
 
@@ -41,12 +41,13 @@ export default function SystemWalkthroughs({ items = walkthroughs }: { items?: W
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swiped.current = false;
-    if (event.pointerType !== "mouse") swipeStart.current = event.clientX;
+    if (event.pointerType === "mouse" || swipeStart.current) return; // ignore extra fingers mid-swipe
+    swipeStart.current = { id: event.pointerId, x: event.clientX };
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (swipeStart.current === null) return;
-    const delta = event.clientX - swipeStart.current;
+    if (!swipeStart.current || event.pointerId !== swipeStart.current.id) return;
+    const delta = event.clientX - swipeStart.current.x;
     swipeStart.current = null;
     if (!Number.isFinite(delta) || Math.abs(delta) < SWIPE_THRESHOLD) return;
     swiped.current = true; // the click that follows a swipe must not play a video
